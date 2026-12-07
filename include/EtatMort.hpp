@@ -1,7 +1,7 @@
 #pragma once
 #include "EtatCellule.hpp"
 
-/** Cellule morte : demande à la règle si elle naît. */
+// Cellule morte.
 class EtatMort : public EtatCellule {
 public:
     bool estVivante() const override;

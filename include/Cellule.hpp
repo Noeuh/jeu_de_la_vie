@@ -2,7 +2,7 @@
 
 class EtatCellule;
 
-/** Une cellule : un conteneur mince qui référence un état partagé. */
+// Une case de la grille : elle retient son état courant.
 class Cellule {
 public:
     Cellule();  // morte par défaut
@@ -12,5 +12,6 @@ public:
     void definirEtat(const EtatCellule& e);
 
 private:
-    const EtatCellule* etat_;  // non propriétaire : l'état appartient à FabriqueEtats
+    // pointeur vers un état partagé : la cellule ne le possède pas, elle ne le détruit pas
+    const EtatCellule* etat_;
 };

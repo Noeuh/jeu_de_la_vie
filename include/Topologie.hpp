@@ -1,8 +1,10 @@
 #pragma once
 
-class Grille;  // déclaration anticipée (Grille contient une Topologie)
+// Grille contient une Topologie et Topologie utilise Grille : on déclare juste
+// la classe ici pour éviter une inclusion circulaire.
+class Grille;
 
-/** Interface (pattern Strategy) : qui sont les voisines d'une cellule ? */
+// Interface qui décide qui sont les voisines d'une cellule.
 class Topologie {
 public:
     virtual ~Topologie() = default;

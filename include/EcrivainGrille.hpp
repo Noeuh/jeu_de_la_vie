@@ -3,7 +3,7 @@
 #include <string>
 #include "Grille.hpp"
 
-/** Écrit une grille dans le même format que celui lu par LecteurGrille. */
+// Écrit une grille au même format que celui lu par LecteurGrille.
 class EcrivainGrille {
 public:
     static void ecrire(const Grille& grille, const std::string& chemin);

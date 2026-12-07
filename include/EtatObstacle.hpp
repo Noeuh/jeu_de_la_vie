@@ -1,11 +1,8 @@
 #pragma once
 #include "EtatCellule.hpp"
 
-/**
- * Cellule obstacle (extension) : son état ne change jamais.
- * Une seule classe paramétrée par "vivant" (évite la duplication
- * entre obstacle vivant et obstacle mort : seule une valeur diffère).
- */
+// Cellule obstacle (bonus) : elle ne change jamais d'état.
+// Une seule classe pour obstacle vivant et mort, seule la valeur de vivant_ change.
 class EtatObstacle : public EtatCellule {
 public:
     explicit EtatObstacle(bool vivant);
@@ -16,5 +13,5 @@ public:
     char symbole() const override;
 
 private:
-    bool vivant_;
+    bool vivant_;  // le "_" marque un attribut privé
 };

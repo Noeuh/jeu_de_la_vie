@@ -1,8 +1,5 @@
-# Diagramme de classes
-
-```mermaid
 classDiagram
-    direction TB
+direction TB
 
     %% ===== Etats (State + polymorphisme) =====
     class EtatCellule {
@@ -40,7 +37,7 @@ classDiagram
     EtatCellule <|-- EtatVivant
     EtatCellule <|-- EtatMort
     EtatCellule <|-- EtatObstacle
-    FabriqueEtats ..> EtatCellule : fournit
+    FabriqueEtats "1" ..> "4" EtatCellule : fournit
 
     %% ===== Regles (Strategy) =====
     class Regle {
@@ -51,7 +48,7 @@ classDiagram
         +seraVivante(estVivante, n) bool
     }
     Regle <|.. RegleConway
-    EtatCellule ..> Regle : consulte
+    EtatCellule "*" ..> "1" Regle : consulte
 
     %% ===== Domaine =====
     class Jeu {
@@ -80,10 +77,10 @@ classDiagram
         +etat() EtatCellule&
         +definirEtat(e: EtatCellule&)
     }
-    Jeu *-- Grille
-    Jeu --> Regle : applique
-    Grille *-- Cellule : largeur x hauteur
-    Cellule --> EtatCellule : état partagé
+    Jeu "1" *-- "1" Grille
+    Jeu "1" --> "1" Regle : applique
+    Grille "1" *-- "1..*" Cellule : largeur x hauteur
+    Cellule "*" --> "1" EtatCellule : état partagé
 
     %% ===== Topologie (Strategy) =====
     class Topologie {
@@ -98,7 +95,7 @@ classDiagram
     }
     Topologie <|.. TopologieBornee
     Topologie <|.. TopologieToroidale
-    Grille --> Topologie : délègue le voisinage
+    Grille "*" --> "1" Topologie : délègue le voisinage
 
     %% ===== Entrées / sorties =====
     class LecteurGrille {
@@ -111,8 +108,8 @@ classDiagram
     class ExceptionFichierGrille {
         <<exception>>
     }
-    LecteurGrille ..> Grille : crée
-    LecteurGrille ..> ExceptionFichierGrille : lance
+    LecteurGrille "1" ..> "1" Grille : crée
+    LecteurGrille "1" ..> "0..*" ExceptionFichierGrille : lance
 
     %% ===== Présentation =====
     class IExecuteur {
@@ -137,15 +134,14 @@ classDiagram
     }
     IExecuteur <|.. ExecuteurConsole
     IExecuteur <|.. ExecuteurGraphique
-    ExecuteurConsole --> Jeu
-    ExecuteurConsole ..> EcrivainGrille
-    ExecuteurGraphique --> Jeu
-    ExecuteurGraphique *-- AfficheurGrille
+    ExecuteurConsole "1" --> "1" Jeu
+    ExecuteurConsole "1" ..> "1" EcrivainGrille
+    ExecuteurGraphique "1" --> "1" Jeu
+    ExecuteurGraphique "1" *-- "1" AfficheurGrille
 
     %% ===== Tests =====
     class TestsJeu {
         <<fonctions libres>>
         +verifierGrilleApres(initiale: Grille, attendue: Grille, n: int, regle: Regle) bool
     }
-    TestsJeu ..> Jeu
-```
+    TestsJeu "1" ..> "*" Jeu

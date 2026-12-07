@@ -3,12 +3,9 @@
 #include "Grille.hpp"
 #include "Regle.hpp"
 
-/**
- * Test unitaire paramétré : applique n itérations à "initiale" avec "regle"
- * et vérifie que le résultat est égal à "attendue".
- */
+// Fait avancer la grille initiale de n itérations et vérifie qu'on obtient la grille attendue.
 bool verifierGrilleApres(const Grille& initiale, const Grille& attendue,
                          int n, std::unique_ptr<Regle> regle);
 
-/** Exécute tous les tests. Renvoie le nombre d'échecs (0 = tout est bon). */
+// Lance tous les tests, renvoie le nombre d'échecs.
 int lancerTousLesTests();

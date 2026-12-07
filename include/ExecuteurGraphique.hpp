@@ -4,12 +4,8 @@
 #include "IExecuteur.hpp"
 #include "Jeu.hpp"
 
-/**
- * Mode graphique (compatible SFML 2.6 et SFML 3). Commandes :
- *   Flèche haut / bas : accélérer / ralentir
- *   Espace            : pause
- *   Echap             : quitter
- */
+// Mode graphique (SFML 2.6 et 3).
+// Commandes : flèche haut / bas pour la vitesse, espace pour la pause, échap pour quitter.
 class ExecuteurGraphique : public IExecuteur {
 public:
     ExecuteurGraphique(Jeu& jeu, int delaiInitialMs);
@@ -24,6 +20,6 @@ private:
     Jeu& jeu_;
     sf::RenderWindow fenetre_;
     AfficheurGrille afficheur_;
-    sf::Time delai_;
+    sf::Time delai_;  // durée entre deux itérations
     bool pause_;
 };

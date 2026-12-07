@@ -1,6 +1,6 @@
 #pragma once
 
-/** Interface : un mode de fonctionnement (console ou graphique). */
+// Interface commune aux modes console et graphique.
 class IExecuteur {
 public:
     virtual ~IExecuteur() = default;

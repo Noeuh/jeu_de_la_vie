@@ -6,22 +6,21 @@
 
 class Regle;
 
-/**
- * Grille rectangulaire de cellules (stockage à plat : index = y * largeur + x).
- * Copiable : la topologie est partagée (shared_ptr vers un objet const).
- */
+// Tableau rectangulaire de cellules.
 class Grille {
 public:
-    /** topologie == nullptr => TopologieBornee. Lance std::invalid_argument si dimensions <= 0. */
+    // sans topologie (nullptr), la grille est bornée.
+    // Lance invalid_argument si une dimension est <= 0.
     Grille(int largeur, int hauteur, std::shared_ptr<const Topologie> topologie = nullptr);
 
     int largeur() const { return largeur_; }
     int hauteur() const { return hauteur_; }
 
+    // une version pour modifier la cellule, une pour la lire sur une grille const
     Cellule& cellule(int x, int y);
     const Cellule& cellule(int x, int y) const;
 
-    /** Double buffering : lit this (génération t), construit la génération t+1. */
+    // calcule l'itération suivante dans une nouvelle grille, sans modifier celle-ci
     Grille calculerSuivante(const Regle& regle) const;
 
     bool estEgale(const Grille& autre) const;
@@ -29,6 +28,7 @@ public:
 private:
     int largeur_;
     int hauteur_;
-    std::vector<Cellule> cellules_;
+    std::vector<Cellule> cellules_;  // à plat : la cellule (x, y) est à l'indice y * largeur_ + x
+    // shared_ptr : la grille suivante réutilise la même topologie, et la grille reste copiable
     std::shared_ptr<const Topologie> topologie_;
 };

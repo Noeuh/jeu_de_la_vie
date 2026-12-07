@@ -5,7 +5,8 @@
 #include "EtatObstacle.hpp"
 #include "EtatVivant.hpp"
 
-// Variables statiques locales : créées une seule fois, à la première utilisation.
+// Une variable static locale est créée au premier appel puis réutilisée :
+// il n'y a donc qu'un seul objet de chaque état.
 const EtatCellule& FabriqueEtats::vivant() {
     static const EtatVivant etat;
     return etat;
@@ -33,6 +34,7 @@ const EtatCellule& FabriqueEtats::depuisSymbole(char c) {
         case '2': return obstacleMort();
         case '3': return obstacleVivant();
         default:
+            // le lecteur de fichier attrape cette exception et ajoute la position
             throw std::invalid_argument(std::string("symbole de cellule inconnu : '") + c + "'");
     }
 }

@@ -3,16 +3,16 @@
 #include "Grille.hpp"
 #include "Regle.hpp"
 
-/** Orchestre les itérations. Ne connaît ni l'affichage ni les fichiers. */
+// Fait avancer la simulation. Il ne connaît ni l'affichage ni les fichiers.
 class Jeu {
 public:
-    /** Lance std::invalid_argument si regle est nulle. */
+    // lance invalid_argument si la règle est nulle
     Jeu(Grille grille, std::unique_ptr<Regle> regle);
 
-    /** Calcule une itération. Renvoie true si la grille a changé. */
+    // fait une itération, renvoie false si la grille n'a pas changé
     bool avancer();
 
-    /** Au plus nbMaxIterations itérations, s'arrête si la grille est stable. */
+    // fait au plus nbMaxIterations itérations, s'arrête si la grille est stable
     void executer(int nbMaxIterations);
 
     const Grille& grille() const { return grille_; }
@@ -20,6 +20,8 @@ public:
 
 private:
     Grille grille_;
+    // unique_ptr : le jeu est le seul propriétaire de la règle (Regle est abstraite,
+    // on la manipule par pointeur)
     std::unique_ptr<Regle> regle_;
     int iteration_;
 };

@@ -14,13 +14,14 @@ bool verifierGrilleApres(const Grille& initiale, const Grille& attendue,
                          int n, std::unique_ptr<Regle> regle) {
     Jeu jeu(initiale, std::move(regle));
     for (int i = 0; i < n; ++i) {
-        jeu.avancer();  // on force n itérations, même si la grille est stable
+        jeu.avancer();  // on fait n itérations même si la grille devient stable
     }
     return jeu.grille().estEgale(attendue);
 }
 
 namespace {
 
+// Construit une grille à partir d'un texte, pour écrire les tests sans fichier.
 Grille depuisTexte(const std::string& texte,
                    std::shared_ptr<const Topologie> topologie = nullptr) {
     std::istringstream flux(texte);
@@ -36,7 +37,9 @@ void rapport(const std::string& nom, bool ok) {
 
 std::unique_ptr<Regle> conway() { return std::make_unique<RegleConway>(); }
 
+// Le bloc 2x2 ne change jamais.
 void testBlocStable() {
+    // des chaînes écrites les unes sous les autres sont collées par le compilateur
     const std::string bloc =
         "4 4\n"
         "0 0 0 0\n"
@@ -47,6 +50,7 @@ void testBlocStable() {
             verifierGrilleApres(depuisTexte(bloc), depuisTexte(bloc), 10, conway()));
 }
 
+// Le clignotant alterne entre horizontal et vertical.
 void testClignotant() {
     const std::string horizontal =
         "5 5\n"
@@ -68,8 +72,8 @@ void testClignotant() {
             verifierGrilleApres(depuisTexte(horizontal), depuisTexte(horizontal), 2, conway()));
 }
 
+// Planeur de l'énoncé, résultat après 1 itération calculé à la main.
 void testPlaneurBorne() {
-    // Exemple de l'énoncé : après 1 itération, résultat calculé à la main.
     const std::string depart =
         "5 10\n"
         "0 0 1 0 0 0 0 0 0 0\n"
@@ -88,6 +92,7 @@ void testPlaneurBorne() {
             verifierGrilleApres(depuisTexte(depart), depuisTexte(apres1), 1, conway()));
 }
 
+// Sur une grille torique, le planeur traverse les bords et revient à sa place.
 void testPlaneurTorique() {
     const std::string depart =
         "6 6\n"
@@ -97,6 +102,7 @@ void testPlaneurTorique() {
         "0 0 0 0 0 0\n"
         "0 0 0 0 0 0\n"
         "0 0 0 0 0 0\n";
+    // le planeur avance d'une case en diagonale toutes les 4 itérations
     const std::string apres4 =
         "6 6\n"
         "0 0 0 0 0 0\n"
@@ -108,14 +114,16 @@ void testPlaneurTorique() {
     auto torique = std::make_shared<TopologieToroidale>();
     rapport("Planeur torique : décalé d'une case après 4 itérations",
             verifierGrilleApres(depuisTexte(depart, torique), depuisTexte(apres4, torique), 4, conway()));
+    // 6 cases à parcourir, 4 itérations par case : 24 itérations pour faire le tour
     rapport("Planeur torique : retour au départ après 24 itérations (6x6)",
             verifierGrilleApres(depuisTexte(depart, torique), depuisTexte(depart, torique), 24, conway()));
 }
 
+// Un obstacle ne change jamais d'état.
 void testObstacles() {
     // 2 = obstacle mort, 3 = obstacle vivant.
-    // Au centre : un obstacle mort entouré de 3 voisines vivantes (naîtrait sans obstacle).
-    // En haut à gauche : un obstacle vivant isolé (mourrait sans obstacle).
+    // Au centre, l'obstacle mort a 3 voisines vivantes (une cellule normale naîtrait).
+    // En haut à gauche, l'obstacle vivant est isolé (une cellule normale mourrait).
     const std::string texte =
         "5 5\n"
         "3 0 0 0 0\n"
@@ -140,6 +148,7 @@ void testStabilite() {
     rapport("Jeu::avancer() renvoie true sur une grille qui évolue", clignotant.avancer());
 }
 
+// On lit un texte puis on le réécrit : on doit retrouver le même texte.
 void testLectureEcriture() {
     const std::string texte = "2 3\n1 0 1\n0 3 2\n";
     std::ostringstream sortie;
@@ -147,6 +156,7 @@ void testLectureEcriture() {
     rapport("Lecture puis écriture : le fichier est reproduit à l'identique", sortie.str() == texte);
 }
 
+// Vrai si la lecture de ce texte lance bien une ExceptionFichierGrille.
 bool leve(const std::string& texte) {
     try {
         depuisTexte(texte);
@@ -156,6 +166,7 @@ bool leve(const std::string& texte) {
     return false;
 }
 
+// Un fichier invalide doit donner une erreur claire, jamais un plantage.
 void testRobustesse() {
     rapport("Fichier vide -> exception", leve(""));
     rapport("Dimensions négatives -> exception", leve("-2 3\n0 0 0\n"));

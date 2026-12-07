@@ -8,9 +8,16 @@ int TopologieToroidale::compterVoisinesVivantes(const Grille& grille, int x, int
     for (int dy = -1; dy <= 1; ++dy) {
         for (int dx = -1; dx <= 1; ++dx) {
             if (dx == 0 && dy == 0) continue;
+
+            // le modulo ramène la coordonnée dans la grille : après la dernière colonne
+            // on retombe sur la colonne 0. Le "+ l" évite un résultat négatif
+            // (en C++, -1 % 5 vaut -1 et pas 4).
             const int nx = (x + dx + l) % l;
             const int ny = (y + dy + h) % h;
-            if (nx == x && ny == y) continue;  // petite grille : on ne se compte pas soi-même
+
+            // sur une très petite grille on peut retomber sur la cellule elle-même
+            if (nx == x && ny == y) continue;
+
             if (grille.cellule(nx, ny).estVivante()) ++total;
         }
     }

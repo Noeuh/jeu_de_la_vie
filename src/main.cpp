@@ -13,6 +13,7 @@
 #include "TopologieBornee.hpp"
 #include "TopologieToroidale.hpp"
 
+// SANS_SFML est défini par "make sans-gui" : on n'inclut alors pas la partie graphique
 #ifndef SANS_SFML
 #include "ExecuteurGraphique.hpp"
 #endif
@@ -31,6 +32,7 @@ void afficherAide(const char* programme) {
         "Sans --console, le mode graphique est lancé.\n";
 }
 
+// Regroupe les options de la ligne de commande
 struct Options {
     std::string fichier;
     bool console = false;
@@ -41,12 +43,15 @@ struct Options {
     bool aide = false;
 };
 
+// Lit l'entier qui suit une option (le 10 dans "--console 10").
+// i est une référence : la fonction fait avancer l'indice dans argv.
 int lireEntier(int argc, char** argv, int& i, const std::string& option) {
     if (i + 1 >= argc) throw std::invalid_argument("l'option " + option + " attend une valeur");
     const std::string valeur = argv[++i];
     try {
         std::size_t pos = 0;
-        const int n = std::stoi(valeur, &pos);
+        const int n = std::stoi(valeur, &pos);  // pos : nombre de caractères convertis
+        // refuse "12abc" (tout n'est pas converti) et les valeurs <= 0
         if (pos != valeur.size() || n <= 0) throw std::invalid_argument("");
         return n;
     } catch (const std::exception&) {
@@ -54,6 +59,7 @@ int lireEntier(int argc, char** argv, int& i, const std::string& option) {
     }
 }
 
+// argc : nombre d'arguments, argv : les arguments (argv[0] est le nom du programme)
 Options analyserArguments(int argc, char** argv) {
     Options o;
     for (int i = 1; i < argc; ++i) {
@@ -83,6 +89,7 @@ Options analyserArguments(int argc, char** argv) {
 }  // namespace
 
 int main(int argc, char** argv) {
+    // Toute erreur est attrapée en bas et affichée proprement, avec un code de retour.
     try {
         const Options options = analyserArguments(argc, argv);
         if (options.aide) {
@@ -97,18 +104,22 @@ int main(int argc, char** argv) {
             return 1;
         }
 
-        // --- Assemblage des objets (injection de dépendances) ---
+        // On crée ici les objets et on choisit les classes concrètes :
+        // le reste du programme ne manipule que des interfaces.
+
         std::shared_ptr<const Topologie> topologie;
         if (options.torique) {
             topologie = std::make_shared<TopologieToroidale>();
         } else {
             topologie = std::make_shared<TopologieBornee>();
         }
+
         Grille grille = LecteurGrille::lire(options.fichier, topologie);
         Jeu jeu(std::move(grille), std::make_unique<RegleConway>());
 
         std::unique_ptr<IExecuteur> executeur;
         if (options.console) {
+            // "data/planeur.txt" donne le dossier "planeur_out" (stem enlève dossier et extension)
             const std::string dossier =
                 std::filesystem::path(options.fichier).stem().string() + "_out";
             executeur = std::make_unique<ExecuteurConsole>(jeu, dossier, options.nbIterations);
@@ -120,9 +131,11 @@ int main(int argc, char** argv) {
             return 1;
 #endif
         }
-        executeur->lancer();
+
+        executeur->lancer();  // console ou graphique selon le type réel de l'exécuteur
         return 0;
 
+    // les catch sont essayés dans l'ordre : du plus précis au plus général
     } catch (const ExceptionFichierGrille& e) {
         std::cerr << "Erreur de fichier : " << e.what() << '\n';
         return 2;
