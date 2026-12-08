@@ -4,7 +4,8 @@
 #include "Regle.hpp"
 
 // Fait avancer la simulation. Il ne connaît ni l'affichage ni les fichiers.
-class Jeu {
+class Jeu
+{
 public:
     // lance invalid_argument si la règle est nulle
     Jeu(Grille grille, std::unique_ptr<Regle> regle);
@@ -15,13 +16,12 @@ public:
     // fait au plus nbMaxIterations itérations, s'arrête si la grille est stable
     void executer(int nbMaxIterations);
 
-    const Grille& grille() const { return grille_; }
+    const Grille &grille() const { return grille_; }
     int iteration() const { return iteration_; }
 
 private:
     Grille grille_;
-    // unique_ptr : le jeu est le seul propriétaire de la règle (Regle est abstraite,
-    // on la manipule par pointeur)
+    // unique_ptr : le jeu est le seul propriétaire de la règle (Regle est abstraite, on la manipule par pointeur)
     std::unique_ptr<Regle> regle_;
     int iteration_;
 };

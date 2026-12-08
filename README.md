@@ -47,24 +47,15 @@ Première ligne : `hauteur largeur`, puis la matrice.
 
 ## Organisation (correspond au diagramme de classes)
 
-| Rôle | Fichiers (`include/` + `src/`) |
-|---|---|
-| États (State) | `EtatCellule`, `EtatVivant`, `EtatMort`, `EtatObstacle`, `FabriqueEtats` |
-| Règles (Strategy) | `Regle`, `RegleConway` |
-| Voisinage (Strategy) | `Topologie`, `TopologieBornee`, `TopologieToroidale` |
-| Domaine | `Cellule`, `Grille`, `Jeu` |
-| Entrées / sorties | `LecteurGrille`, `EcrivainGrille`, `ExceptionFichierGrille` |
-| Présentation | `IExecuteur`, `ExecuteurConsole`, `ExecuteurGraphique`, `AfficheurGrille` |
-| Tests | `TestsJeu` |
-| Assemblage | `main.cpp` |
+| Rôle                 | Fichiers (`include/` + `src/`)                                            |
+| -------------------- | ------------------------------------------------------------------------- |
+| États (State)        | `EtatCellule`, `EtatVivant`, `EtatMort`, `EtatObstacle`, `FabriqueEtats`  |
+| Règles (Strategy)    | `Regle`, `RegleConway`                                                    |
+| Voisinage (Strategy) | `Topologie`, `TopologieBornee`, `TopologieToroidale`                      |
+| Domaine              | `Cellule`, `Grille`, `Jeu`                                                |
+| Entrées / sorties    | `LecteurGrille`, `EcrivainGrille`, `ExceptionFichierGrille`               |
+| Présentation         | `IExecuteur`, `ExecuteurConsole`, `ExecuteurGraphique`, `AfficheurGrille` |
+| Tests                | `TestsJeu`                                                                |
+| Assemblage           | `main.cpp`                                                                |
 
 Seuls `ExecuteurGraphique` et `AfficheurGrille` utilisent SFML.
-
-## Écarts par rapport au diagramme de classes (à reporter dans le diagramme)
-
-- `verifierGrilleApres(initiale, attendue, n, regle)` : `regle` est un `unique_ptr<Regle>` (`Jeu` possède sa règle).
-- `LecteurGrille::lire` a une surcharge sur `std::istream&` (utile pour les tests) et accepte une topologie.
-- `Grille` : constructeur `Grille(largeur, hauteur, topologie)` ; `topologie` est un `shared_ptr<const Topologie>`.
-- `Jeu::grille()` renvoie une référence constante.
-- `ExecuteurGraphique` : ajout de `pause_` et `mettreAJourTitre()`.
-- `ExecuteurConsole` / `ExecuteurGraphique` reçoivent le `Jeu` par référence (`Jeu&`).
